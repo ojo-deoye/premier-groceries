@@ -21,6 +21,7 @@ export const SnapAndShop: React.FC<SnapAndShopProps> = ({
   const [file, setFile] = useState<File | null>(null);
   const [rawText, setRawText] = useState('');
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
   const [analysis, setAnalysis] = useState<any>(null);
   const [confirmedIdx, setConfirmedIdx] = useState<Record<number, boolean>>({});
   const [queuedManual, setQueuedManual] = useState<Record<number, boolean>>({});
@@ -29,6 +30,7 @@ export const SnapAndShop: React.FC<SnapAndShopProps> = ({
 
   const runAnalysis = async (preset = '') => {
     setLoading(true);
+    setError('');
     try {
       const form = new FormData();
       if (file && !preset) form.append('image', file);
@@ -49,6 +51,8 @@ export const SnapAndShop: React.FC<SnapAndShopProps> = ({
       });
       setConfirmedIdx(initConf);
       setQueuedManual({});
+    } catch (err: any) {
+      setError(err.message || 'Image analysis failed. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -91,6 +95,13 @@ export const SnapAndShop: React.FC<SnapAndShopProps> = ({
         <p style={{ color: 'var(--ink-secondary)', fontSize: 14, marginTop: 4, marginBottom: 18 }}>
           Upload screenshots of your Ocado or Waitrose trolley, photos taken inside UK supermarkets, or handwritten shopping lists.
         </p>
+
+        {error && (
+          <div className="info-callout red" role="alert" style={{ marginBottom: 14 }}>
+            <AlertTriangle size={16} style={{ flexShrink: 0 }} />
+            <span>{error}</span>
+          </div>
+        )}
 
         <div className="dropzone">
           <Camera size={32} color="#143628" style={{ margin: '0 auto 10px' }} />

@@ -1907,6 +1907,32 @@ app.patch('/api/admin/settings', (req, res) => {
   const current = getCommercialSettings();
   const now = new Date().toISOString();
 
+  const numericSpecs = [
+    ['min_order_gbp', 1],
+    ['service_charge_rate', 0],
+    ['base_freight_per_kg_gbp', 0.1],
+    ['gbp_to_ngn_rate', 1],
+    ['exchange_spread_pct', 0],
+    ['quote_validity_minutes', 1],
+    ['price_absorption_limit_gbp', 0],
+    ['weight_absorption_limit_gbp', 0],
+    ['combined_absorption_limit_gbp', 0],
+    ['customer_approval_deadline_hours', 1],
+    ['outer_carton_allowance_kg', 0],
+  ];
+
+  const validated = {};
+  for (const [key, minVal] of numericSpecs) {
+    const raw = body[key] ?? current[key];
+    const num = Number(raw);
+    if (!Number.isFinite(num) || num < minVal) {
+      return res.status(400).json({
+        error: `Invalid value for ${key}: must be a finite number >= ${minVal}.`,
+      });
+    }
+    validated[key] = num;
+  }
+
   db.prepare(`
     UPDATE commercial_settings
     SET min_order_gbp = ?,
@@ -1926,24 +1952,24 @@ app.patch('/api/admin/settings', (req, res) => {
         updated_at = ?
     WHERE id = 1
   `).run(
-    Number(body.min_order_gbp ?? current.min_order_gbp),
-    Number(body.service_charge_rate ?? current.service_charge_rate),
-    Number(body.base_freight_per_kg_gbp ?? current.base_freight_per_kg_gbp),
-    Number(body.gbp_to_ngn_rate ?? current.gbp_to_ngn_rate),
-    Number(body.exchange_spread_pct ?? current.exchange_spread_pct),
-    Number(body.quote_validity_minutes ?? current.quote_validity_minutes),
-    Number(body.price_absorption_limit_gbp ?? current.price_absorption_limit_gbp),
-    Number(body.weight_absorption_limit_gbp ?? current.weight_absorption_limit_gbp),
-    Number(body.combined_absorption_limit_gbp ?? current.combined_absorption_limit_gbp),
-    Number(body.customer_approval_deadline_hours ?? current.customer_approval_deadline_hours),
-    Number(body.outer_carton_allowance_kg ?? current.outer_carton_allowance_kg),
+    validated.min_order_gbp,
+    validated.service_charge_rate,
+    validated.base_freight_per_kg_gbp,
+    validated.gbp_to_ngn_rate,
+    validated.exchange_spread_pct,
+    validated.quote_validity_minutes,
+    validated.price_absorption_limit_gbp,
+    validated.weight_absorption_limit_gbp,
+    validated.combined_absorption_limit_gbp,
+    validated.customer_approval_deadline_hours,
+    validated.outer_carton_allowance_kg,
     body.freight_includes_customs !== undefined ? (body.freight_includes_customs ? 1 : 0) : current.freight_includes_customs,
     body.freight_includes_lagos_delivery !== undefined ? (body.freight_includes_lagos_delivery ? 1 : 0) : current.freight_includes_lagos_delivery,
     body.dispatch_days ? JSON.stringify(body.dispatch_days) : current.dispatch_days_json,
     now
   );
 
-  logAudit('Super Admin', 'super_admin', 'commercial_settings_updated', 'commercial_settings', '1', `Updated commercial settings (FX ₦${body.gbp_to_ngn_rate ?? current.gbp_to_ngn_rate}/£, freight £${body.base_freight_per_kg_gbp ?? current.base_freight_per_kg_gbp}/kg, fee ${Math.round((body.service_charge_rate ?? current.service_charge_rate) * 100)}%).`);
+  logAudit('Super Admin', 'super_admin', 'commercial_settings_updated', 'commercial_settings', '1', `Updated commercial settings (FX ₦${validated.gbp_to_ngn_rate}/£, freight £${validated.base_freight_per_kg_gbp}/kg, fee ${Math.round(validated.service_charge_rate * 100)}%).`);
   res.json({ settings: getCommercialSettings() });
 });
 

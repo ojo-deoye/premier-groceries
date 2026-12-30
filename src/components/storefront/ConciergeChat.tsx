@@ -31,14 +31,16 @@ export const ConciergeChat: React.FC<ConciergeChatProps> = ({
   const [messages, setMessages] = useState<ConciergeMessage[]>([]);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
   const endRef = useRef<HTMLDivElement>(null);
 
   const fx = settings.gbp_to_ngn_rate * (1 + settings.exchange_spread_pct / 100);
 
   useEffect(() => {
-    api<{ messages: ConciergeMessage[] }>(`/api/concierge?customerId=${customerId}`).then((res) => {
-      setMessages(res.messages);
-    });
+    setError('');
+    api<{ messages: ConciergeMessage[] }>(`/api/concierge?customerId=${customerId}`)
+      .then((res) => setMessages(res.messages))
+      .catch((err: any) => setError(err.message || 'Could not load Personal Shopper conversation.'));
   }, [customerId]);
 
   useEffect(() => {
@@ -49,6 +51,7 @@ export const ConciergeChat: React.FC<ConciergeChatProps> = ({
     const trimmed = textToSend.trim();
     if (!trimmed || sending) return;
     setSending(true);
+    setError('');
     setInput('');
     try {
       const res = await api<{ userMessage: ConciergeMessage; assistantMessage: ConciergeMessage }>(
@@ -59,6 +62,8 @@ export const ConciergeChat: React.FC<ConciergeChatProps> = ({
         }
       );
       setMessages((prev) => [...prev, res.userMessage, res.assistantMessage]);
+    } catch (err: any) {
+      setError(err.message || 'Unable to send message to Personal Shopper.');
     } finally {
       setSending(false);
     }
@@ -96,6 +101,12 @@ export const ConciergeChat: React.FC<ConciergeChatProps> = ({
         </div>
 
         <div className="chat-messages">
+          {error && (
+            <div className="info-callout red" role="alert">
+              <ShieldAlert size={16} style={{ flexShrink: 0 }} />
+              <span>{error}</span>
+            </div>
+          )}
           {messages.map((m) => (
             <div key={m.id} className={`chat-bubble ${m.role}`}>
               <div style={{ whiteSpace: 'pre-wrap' }}>

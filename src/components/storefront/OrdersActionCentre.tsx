@@ -28,12 +28,14 @@ export const OrdersActionCentre: React.FC<OrdersActionCentreProps> = ({
   const [orders, setOrders] = useState<any[]>([]);
   const [decisions, setDecisions] = useState<CustomerDecision[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [actingId, setActingId] = useState<string | null>(null);
 
   const fx = settings.gbp_to_ngn_rate * (1 + settings.exchange_spread_pct / 100);
 
   const loadData = async () => {
     setLoading(true);
+    setError('');
     try {
       const [ordRes, decRes] = await Promise.all([
         api<{ orders: any[] }>(`/api/orders?customerId=${customerId}`),
@@ -41,6 +43,8 @@ export const OrdersActionCentre: React.FC<OrdersActionCentreProps> = ({
       ]);
       setOrders(ordRes.orders);
       setDecisions(decRes.decisions);
+    } catch (err: any) {
+      setError(err.message || 'Unable to load orders and Action Centre.');
     } finally {
       setLoading(false);
     }
@@ -65,6 +69,16 @@ export const OrdersActionCentre: React.FC<OrdersActionCentreProps> = ({
   };
 
   const pendingDecisions = decisions.filter((d) => d.status === 'pending');
+
+  if (error) {
+    return (
+      <div className="info-callout red" role="alert">
+        <XCircle size={18} style={{ flexShrink: 0 }} />
+        <span style={{ flex: 1 }}>{error}</span>
+        <button type="button" className="btn btn-secondary btn-sm" onClick={loadData}>Retry</button>
+      </div>
+    );
+  }
 
   if (loading) {
     return (

@@ -9,7 +9,10 @@
     "build": "tsc --noEmit && vite build",
     "start": "node server/index.js",
     "typecheck": "tsc --noEmit",
-    "seed": "node server/seed.js"
+    "seed": "node server/seed.js",
+    "test": "node --test tests/qa-suite.mjs",
+    "test:qa": "node --test --test-reporter=spec tests/qa-suite.mjs && node server/seed.js",
+    "test:watch": "node --watch --test tests/qa-suite.mjs"
   },
   "dependencies": {
     "cors": "^2.8.5",

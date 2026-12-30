@@ -27,6 +27,7 @@ export const LinkImporter: React.FC<LinkImporterProps> = ({
 }) => {
   const [linksText, setLinksText] = useState('');
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
   const [report, setReport] = useState<any>(null);
   const [quantities, setQuantities] = useState<Record<number, number>>({});
   const [submittedManual, setSubmittedManual] = useState<Record<number, boolean>>({});
@@ -37,6 +38,7 @@ export const LinkImporter: React.FC<LinkImporterProps> = ({
     e?.preventDefault();
     if (!linksText.trim()) return;
     setLoading(true);
+    setError('');
     try {
       const res = await api('/api/import/links', {
         method: 'POST',
@@ -47,6 +49,8 @@ export const LinkImporter: React.FC<LinkImporterProps> = ({
       for (const r of res.results || []) qMap[r.index] = r.quantity || 1;
       setQuantities(qMap);
       setSubmittedManual({});
+    } catch (err: any) {
+      setError(err.message || 'Could not extract UK product links. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -88,6 +92,13 @@ export const LinkImporter: React.FC<LinkImporterProps> = ({
           </div>
         </div>
 
+        {error && (
+          <div className="info-callout red" role="alert" style={{ marginBottom: 14 }}>
+            <AlertTriangle size={16} style={{ flexShrink: 0 }} />
+            <span>{error}</span>
+          </div>
+        )}
+
         <form onSubmit={handleAnalyze} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div>
             <label className="field-label" htmlFor="bulk-urls">
@@ -98,7 +109,7 @@ export const LinkImporter: React.FC<LinkImporterProps> = ({
               className="textarea mono"
               rows={9}
               style={{ fontSize: 12.5, lineHeight: 1.65 }}
-              placeholder="https://www.ocado.com/products/...\nhttps://www.waitrose.com/ecom/products/...\nhttps://www.fortnumandmason.com/..."
+              placeholder={'https://www.ocado.com/products/...\nhttps://www.waitrose.com/ecom/products/...\nhttps://www.fortnumandmason.com/...'}
               value={linksText}
               onChange={(e) => setLinksText(e.target.value)}
             />

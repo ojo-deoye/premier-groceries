@@ -215,22 +215,22 @@ export default function App() {
           {workspace === 'storefront' && (
             <nav className="header-nav" aria-label="Shopping modes">
               <button type="button" className={`nav-tab ${tab === 'shop' ? 'active' : ''}`} onClick={() => setTab('shop')}>
-                <Search size={15} /> Discover
+                <Search size={14} /> Discover
               </button>
               <button type="button" className={`nav-tab ${tab === 'concierge' ? 'active' : ''}`} onClick={() => setTab('concierge')}>
-                <Sparkles size={15} /> Personal Shopper
+                <Sparkles size={14} /> Shopper AI
               </button>
               <button type="button" className={`nav-tab ${tab === 'links' ? 'active' : ''}`} onClick={() => setTab('links')}>
-                <Link2 size={15} /> Import Links
+                <Link2 size={14} /> Links
               </button>
               <button type="button" className={`nav-tab ${tab === 'snap' ? 'active' : ''}`} onClick={() => setTab('snap')}>
-                <Camera size={15} /> Snap &amp; Shop
+                <Camera size={14} /> Snap &amp; Shop
               </button>
               <button type="button" className={`nav-tab ${tab === 'custom' ? 'active' : ''}`} onClick={() => setTab('custom')}>
-                <Store size={15} /> In-Store Request
+                <Store size={14} /> In-Store
               </button>
               <button type="button" className={`nav-tab ${tab === 'orders' ? 'active' : ''}`} onClick={() => setTab('orders')}>
-                <Package size={15} /> Orders &amp; Actions
+                <Package size={14} /> Orders
                 {data.pendingDecisionsCount > 0 && (
                   <span className="count-badge">{data.pendingDecisionsCount}</span>
                 )}

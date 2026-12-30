@@ -144,13 +144,13 @@ img {
 }
 
 .header-inner {
-  max-width: 1320px;
+  max-width: 1360px;
   margin: 0 auto;
-  padding: 14px 24px;
+  padding: 12px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 12px;
 }
 
 .brand-mark {
@@ -160,11 +160,13 @@ img {
   border: none;
   padding: 0;
   text-align: left;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .brand-wordmark {
   font-family: var(--font-display);
-  font-size: 26px;
+  font-size: 22px;
   font-weight: 600;
   color: var(--brand-forest);
   line-height: 1;
@@ -177,36 +179,41 @@ img {
 }
 
 .brand-sub {
-  font-size: 11px;
+  font-size: 10px;
   color: var(--ink-muted);
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   margin-top: 3px;
+  white-space: nowrap;
 }
 
 .header-nav {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   background: var(--bg-sand);
-  padding: 4px;
+  padding: 3px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-subtle);
+  flex-shrink: 1;
+  min-width: 0;
+  overflow-x: auto;
 }
 
 .nav-tab {
   border: none;
   background: transparent;
   color: var(--ink-secondary);
-  padding: 8px 15px;
+  padding: 7px 11px;
   border-radius: var(--radius-pill);
-  font-size: 13.5px;
+  font-size: 12.5px;
   font-weight: 500;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 5px;
   transition: all 0.16s ease;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .nav-tab:hover {
@@ -223,7 +230,8 @@ img {
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .currency-toggle {
@@ -232,16 +240,18 @@ img {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-pill);
   padding: 3px;
+  flex-shrink: 0;
 }
 
 .currency-toggle button {
   border: none;
   background: transparent;
-  padding: 5px 11px;
+  padding: 5px 9px;
   border-radius: var(--radius-pill);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--ink-secondary);
+  white-space: nowrap;
 }
 
 .currency-toggle button.active {
@@ -253,14 +263,16 @@ img {
   border: 1px solid var(--border-strong);
   background: var(--bg-surface);
   color: var(--ink-primary);
-  padding: 8px 14px;
+  padding: 7px 12px;
   border-radius: var(--radius-pill);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   transition: all 0.15s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .workspace-switch:hover {
@@ -278,15 +290,17 @@ img {
   background: var(--brand-forest);
   color: #fff;
   border: none;
-  padding: 9px 16px;
+  padding: 8px 13px;
   border-radius: var(--radius-pill);
-  font-size: 13.5px;
+  font-size: 12.5px;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   box-shadow: var(--shadow-sm);
   transition: background 0.15s ease, transform 0.15s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .basket-trigger:hover {

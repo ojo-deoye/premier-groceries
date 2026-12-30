@@ -12,10 +12,28 @@ import { api, formatGbp, formatNgn, formatStatusLabel, ORDER_STAGE_FLOW } from '
 
 export const CmsOverview: React.FC<{ onJump: (section: string) => void }> = ({ onJump }) => {
   const [data, setData] = useState<any>(null);
+  const [error, setError] = useState('');
+
+  const load = () => {
+    setError('');
+    api('/api/admin/overview')
+      .then(setData)
+      .catch((err: any) => setError(err.message || 'Unable to load operations overview.'));
+  };
 
   useEffect(() => {
-    api('/api/admin/overview').then(setData);
+    load();
   }, []);
+
+  if (error) {
+    return (
+      <div className="info-callout red" role="alert">
+        <AlertTriangle size={16} />
+        <span style={{ flex: 1 }}>{error}</span>
+        <button type="button" className="btn btn-secondary btn-sm" onClick={load}>Retry</button>
+      </div>
+    );
+  }
 
   if (!data) return <div className="surface-card" style={{ padding: 32 }}>Loading operations overview...</div>;
   const k = data.kpis;

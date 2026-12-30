@@ -77,6 +77,10 @@ export const AdminCmsShell: React.FC<AdminCmsShellProps> = ({ onSettingsUpdated,
   const [section, setSection] = useState('overview');
   const [role, setRole] = useState('Super Administrator');
 
+  React.useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, [section]);
+
   return (
     <div className="cms-shell">
       <aside className="cms-sidebar">
